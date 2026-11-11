@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev,api]"
+      - run: pytest -q
+      - name: Mesurer l'énergie de la suite de tests (démo)
+        run: greengpu run --name ci-tests --collector sim --out ci-energy.json -- pytest -q
+      - run: greengpu report ci-energy.json >> "$GITHUB_STEP_SUMMARY"
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t greengpu-api .
+      - name: Test de fumée du conteneur
+        run: |
+          docker run -d -p 8000:8000 --name api greengpu-api
+          for i in $(seq 1 20); do curl -fs localhost:8000/health && exit 0; sleep 1; done
+          docker logs api; exit 1
