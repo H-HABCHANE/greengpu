@@ -29,7 +29,7 @@ avec **prédiction** du coût avant lancement et **rapport** prêt à l'emploi.
  nœud de calcul (Slurm / K8s / poste)            serveur
 ┌───────────────────────────────┐     HTTP   ┌──────────────────┐   scrape   ┌────────────┐
 │ greengpu run -- <commande>    │ ─────────► │ API FastAPI      │ ◄───────── │ Prometheus │
-│  ├─ RaplCollector (CPU, DRAM) │   /runs    │  SQLite/Postgres │  /metrics  └─────┬──────┘
+│  ├─ RaplCollector (CPU, DRAM) │   /runs    │  SQLite          │  /metrics  └─────┬──────┘
 │  ├─ NvmlCollector (GPU)       │            │  /report (AI Act)│                  │
 │  └─ Meter (thread, intégrale) │            └──────────────────┘            ┌─────▼──────┐
 └───────────────────────────────┘                                            │  Grafana   │
@@ -54,6 +54,16 @@ docker compose up --build
 greengpu run --api http://localhost:8000 -- python mon_script.py
 # API : http://localhost:8000/docs   Grafana : http://localhost:3000
 ```
+
+Comparer des exécutions (écarts en % par rapport à la première) :
+
+```bash
+curl "http://localhost:8000/compare?ids=<run_id_1>&ids=<run_id_2>"
+```
+
+La base contient deux tables : `runs` (une ligne par exécution) et `energy` (joules par
+exécution et par domaine CPU/GPU). Une base créée par la version initiale est migrée
+automatiquement.
 
 Sur Slurm, voir [`deploy/slurm-example.sbatch`](deploy/slurm-example.sbatch).
 
