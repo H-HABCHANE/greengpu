@@ -6,9 +6,11 @@
 
 import argparse
 import json
+import os
 import signal
 import subprocess
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -65,6 +67,32 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_events(args: argparse.Namespace) -> int:
+    from .events import reconcile, relay
+    from .events.buses import open_bus
+    from .events.spool import Spool
+    from .events.store import Store
+
+    if args.action == "relay":
+        relay.run(Spool(args.spool), args.bus)
+    elif args.action == "reconcile":
+        print(f"{reconcile.run_once(Spool(args.spool), args.cluster)} fin(s) de job retrouvée(s)")
+    else:
+        store = Store(args.db)
+
+        def handle(event):
+            store.add(event)
+            print(event.to_json().decode(), flush=True)
+
+        while True:  # après une coupure, le client se reconnecte et reprend où il s'était arrêté
+            try:
+                open_bus(args.bus).consume(args.client, handle, stop=lambda: False)
+            except Exception as e:
+                print(f"[client] {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+                time.sleep(1)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="greengpu", description="Énergie et CO2 des jobs IA/HPC.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -84,6 +112,16 @@ def main(argv: list[str] | None = None) -> int:
     rep.add_argument("files", nargs="+")
     rep.add_argument("-o", "--output")
     rep.set_defaults(func=cmd_report)
+
+    ev = sub.add_parser("events", help="notifications temps réel des jobs Slurm")
+    ev.add_argument("action", choices=["relay", "consume", "reconcile"])
+    ev.add_argument("--bus", default=os.environ.get("GREENGPU_BUS", "nats://localhost:4222"),
+                    help="nats://, amqp:// ou kafka://")
+    ev.add_argument("--spool", default="/var/spool/greengpu")
+    ev.add_argument("--cluster", default="demo")
+    ev.add_argument("--client", default="greengpu", help="nom durable du client : il reprend où il s'est arrêté")
+    ev.add_argument("--db", default="jobs.db")
+    ev.set_defaults(func=cmd_events)
 
     args = p.parse_args(argv)
     if getattr(args, "command", None) and args.command[0] == "--":

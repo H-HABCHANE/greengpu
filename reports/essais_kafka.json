@@ -1,0 +1,82 @@
+{
+ "bus": "kafka",
+ "nominal": {
+  "events": 80,
+  "median_ms": 42.241573333740234,
+  "p95_ms": 59.77010726928711,
+  "max_ms": 64.58687782287598,
+  "polling_period_s": 5,
+  "polling_median_ms": 2586.3089561462402,
+  "polling_max_ms": 4326.871156692505
+ },
+ "bus_down": [
+  {
+   "expected": 20,
+   "received_during": 0,
+   "received": 20,
+   "catch_up_s": 21.94435453414917
+  },
+  {
+   "expected": 20,
+   "received_during": 0,
+   "received": 20,
+   "catch_up_s": 31.817883253097534
+  },
+  {
+   "expected": 20,
+   "received_during": 0,
+   "received": 20,
+   "catch_up_s": 22.155500650405884
+  }
+ ],
+ "client_down": [
+  {
+   "expected": 20,
+   "received": 20,
+   "catch_up_s": 6.642224073410034
+  },
+  {
+   "expected": 20,
+   "received": 20,
+   "catch_up_s": 6.841991186141968
+  },
+  {
+   "expected": 20,
+   "received": 20,
+   "catch_up_s": 6.649414539337158
+  }
+ ],
+ "relay_crash": [
+  {
+   "expected": 10,
+   "received": 10,
+   "extra_deliveries": 1
+  },
+  {
+   "expected": 10,
+   "received": 10,
+   "extra_deliveries": 1
+  },
+  {
+   "expected": 10,
+   "received": 10,
+   "extra_deliveries": 1
+  }
+ ],
+ "cancelled_before_start": {
+  "before": 0,
+  "after": 1,
+  "deliveries": 1,
+  "reason": "CANCELLED"
+ },
+ "node_lost": {
+  "notified_after_s": 39.62119126319885,
+  "slurm_state": "NODE_FAIL"
+ },
+ "hook_cost": {
+  "n": 200,
+  "median_ms": 3.6545,
+  "p95_ms": 3.889
+ },
+ "bus_memory": "193.9MiB"
+}

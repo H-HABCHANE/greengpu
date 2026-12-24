@@ -1,0 +1,82 @@
+{
+ "bus": "nats",
+ "nominal": {
+  "events": 80,
+  "median_ms": 27.222156524658203,
+  "p95_ms": 264.559268951416,
+  "max_ms": 286.7891788482666,
+  "polling_period_s": 5,
+  "polling_median_ms": 2832.1655988693237,
+  "polling_max_ms": 4522.552251815796
+ },
+ "bus_down": [
+  {
+   "expected": 20,
+   "received_during": 0,
+   "received": 20,
+   "catch_up_s": 4.627383708953857
+  },
+  {
+   "expected": 20,
+   "received_during": 0,
+   "received": 20,
+   "catch_up_s": 4.42406439781189
+  },
+  {
+   "expected": 20,
+   "received_during": 0,
+   "received": 20,
+   "catch_up_s": 4.428631067276001
+  }
+ ],
+ "client_down": [
+  {
+   "expected": 20,
+   "received": 20,
+   "catch_up_s": 0.20168066024780273
+  },
+  {
+   "expected": 20,
+   "received": 20,
+   "catch_up_s": 0.20174908638000488
+  },
+  {
+   "expected": 20,
+   "received": 20,
+   "catch_up_s": 0.2017529010772705
+  }
+ ],
+ "relay_crash": [
+  {
+   "expected": 10,
+   "received": 10,
+   "extra_deliveries": 0
+  },
+  {
+   "expected": 10,
+   "received": 10,
+   "extra_deliveries": 0
+  },
+  {
+   "expected": 10,
+   "received": 10,
+   "extra_deliveries": 0
+  }
+ ],
+ "cancelled_before_start": {
+  "before": 0,
+  "after": 1,
+  "deliveries": 1,
+  "reason": "CANCELLED"
+ },
+ "node_lost": {
+  "notified_after_s": 34.31394124031067,
+  "slurm_state": "NODE_FAIL"
+ },
+ "hook_cost": {
+  "n": 200,
+  "median_ms": 3.7185,
+  "p95_ms": 4.286
+ },
+ "bus_memory": "3.809MiB"
+}

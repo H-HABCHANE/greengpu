@@ -1,0 +1,63 @@
+# Mini-cluster Slurm et trois bus de messages. Démonstration locale : les ports n'écoutent que sur 127.0.0.1
+# et les bus n'ont pas de mot de passe propre. En production : TLS, comptes séparés et réseau dédié.
+name: greengpu-slurm
+x-slurm: &slurm
+  image: greengpu-slurm
+  build: {context: ../.., dockerfile: deploy/slurm/Dockerfile}
+  init: true
+
+services:
+  ctld:
+    <<: *slurm
+    hostname: ctld
+    volumes: [munge:/munge, spool:/var/spool/greengpu, state:/var/spool/slurmctld]
+  c1:
+    <<: *slurm
+    hostname: c1
+    volumes: [munge:/munge]
+    depends_on: [ctld]
+  c2:
+    <<: *slurm
+    hostname: c2
+    volumes: [munge:/munge]
+    depends_on: [ctld]
+
+  relay:
+    <<: *slurm
+    user: slurm
+    volumes: [spool:/var/spool/greengpu]
+    environment:
+      GREENGPU_BUS: ${GREENGPU_BUS:-nats://nats:4222}
+      GREENGPU_CRASH_AFTER_PUBLISH: ${GREENGPU_CRASH_AFTER_PUBLISH:-0}
+    command: greengpu events relay --spool /var/spool/greengpu
+    depends_on: [ctld]
+
+  nats:
+    image: nats:2.11-alpine
+    command: -js -sd /data
+    volumes: [nats:/data]
+    ports: ["127.0.0.1:4222:4222"]
+    profiles: [nats]
+  rabbitmq:
+    image: rabbitmq:4-alpine
+    hostname: rabbitmq
+    volumes: [rabbitmq:/var/lib/rabbitmq]
+    ports: ["127.0.0.1:5672:5672"]
+    profiles: [rabbitmq]
+  kafka:
+    image: apache/kafka-native:4.0.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: IN://:9092,OUT://:9094,CTRL://:9093
+      KAFKA_ADVERTISED_LISTENERS: IN://kafka:9092,OUT://127.0.0.1:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: IN:PLAINTEXT,OUT:PLAINTEXT,CTRL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: IN
+      KAFKA_CONTROLLER_LISTENER_NAMES: CTRL
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    ports: ["127.0.0.1:9094:9094"]
+    profiles: [kafka]
+
+volumes: {munge: , spool: , nats: , rabbitmq: , state: }
